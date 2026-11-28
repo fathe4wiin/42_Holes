@@ -24,7 +24,8 @@ _DRIVER = r"""
 #include <string.h>
 #include <unistd.h>
 
-static void emit(const char *tag, char *line)
+/* Prefixed. Student headers often declare read_file with another type. */
+static void cc_holes_emit(const char *tag, char *line)
 {{
 	size_t i;
 	size_t len;
@@ -45,7 +46,7 @@ static void emit(const char *tag, char *line)
 	free(line);
 }}
 
-static int open_read(const char *path)
+static int cc_holes_open(const char *path)
 {{
 	int fd;
 
@@ -58,30 +59,30 @@ static int open_read(const char *path)
 	return (fd);
 }}
 
-static void read_file(const char *path)
+static void cc_holes_file(const char *path)
 {{
 	int fd;
 	char *line;
 	int count;
 
-	fd = open_read(path);
+	fd = cc_holes_open(path);
 	count = 0;
 	while ((line = get_next_line(fd)) != NULL)
 	{{
-		emit("F", line);
+		cc_holes_emit("F", line);
 		if (++count > 64)
 			break;
 	}}
-	emit("F", NULL);
+	cc_holes_emit("F", NULL);
 	close(fd);
 }}
 
-static void read_bad(const char *text)
+static void cc_holes_bad(const char *text)
 {{
-	emit("F", get_next_line(atoi(text)));
+	cc_holes_emit("F", get_next_line(atoi(text)));
 }}
 
-static void read_pipe(const char *path, int leave_open)
+static void cc_holes_pipe(const char *path, int leave_open)
 {{
 	unsigned char buf[4096];
 	ssize_t got;
@@ -89,7 +90,7 @@ static void read_pipe(const char *path, int leave_open)
 	int ends[2];
 	char *line;
 
-	file = open_read(path);
+	file = cc_holes_open(path);
 	if (pipe(ends) < 0)
 		exit(2);
 	while ((got = read(file, buf, sizeof buf)) > 0)
@@ -101,16 +102,16 @@ static void read_pipe(const char *path, int leave_open)
 	if (!leave_open)
 		close(ends[1]);
 	line = get_next_line(ends[0]);
-	emit("F", line);
+	cc_holes_emit("F", line);
 	if (leave_open)
 		return;
 	while ((line = get_next_line(ends[0])) != NULL)
-		emit("F", line);
-	emit("F", NULL);
+		cc_holes_emit("F", line);
+	cc_holes_emit("F", NULL);
 	close(ends[0]);
 }}
 
-static void read_two(const char *left, const char *right)
+static void cc_holes_two(const char *left, const char *right)
 {{
 	int a;
 	int b;
@@ -118,15 +119,15 @@ static void read_two(const char *left, const char *right)
 	char *line_a;
 	char *line_b;
 
-	a = open_read(left);
-	b = open_read(right);
+	a = cc_holes_open(left);
+	b = cc_holes_open(right);
 	i = 0;
 	while (i < 8)
 	{{
 		line_a = get_next_line(a);
 		line_b = get_next_line(b);
-		emit("A", line_a);
-		emit("B", line_b);
+		cc_holes_emit("A", line_a);
+		cc_holes_emit("B", line_b);
 		if (!line_a && !line_b)
 			break;
 		i++;
@@ -141,13 +142,13 @@ int main(int argc, char **argv)
 	if (argc < 3)
 		return (2);
 	if (strcmp(argv[1], "file") == 0)
-		read_file(argv[2]);
+		cc_holes_file(argv[2]);
 	else if (strcmp(argv[1], "bad") == 0)
-		read_bad(argv[2]);
+		cc_holes_bad(argv[2]);
 	else if (strcmp(argv[1], "pipe") == 0 && argc == 4)
-		read_pipe(argv[2], strcmp(argv[3], "open") == 0);
+		cc_holes_pipe(argv[2], strcmp(argv[3], "open") == 0);
 	else if (strcmp(argv[1], "two") == 0 && argc == 4)
-		read_two(argv[2], argv[3]);
+		cc_holes_two(argv[2], argv[3]);
 	else
 		return (2);
 	return (0);

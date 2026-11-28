@@ -1,6 +1,6 @@
 # 42_Holes context
 
-Handoff as of 19 Nov 2026. Repo: `git@github.com:fathe4wiin/42_Holes.git`, branch `main`.
+Handoff as of 28 Nov 2026. Repo: `git@github.com:fathe4wiin/42_Holes.git`, branch `main`.
 
 ## What this is
 
@@ -66,6 +66,8 @@ Named `mem` bytes come from `cc_holes/buffers.py`. The fills are copied in that 
 ft_printf v12.1 compares stdout and the return value with `printf`. Mandatory is bare `cspdiuxX%`. Bonus is `-0.` with a width, then `#`, `+`, and space. Bonus fails are still reported when mandatory is not perfect.
 
 get_next_line v14.3 is compiled at `BUFFER_SIZE` 1 and 42. The newline stays on the line. A pipe whose write end stays open must return at the newline. A missing bonus is a warning. Valgrind checks a full read at `BUFFER_SIZE` 1. The open pipe is not a leak check.
+
+The driver includes the student header, then defines its own helpers. Those helpers are named `cc_holes_*`. A student header may declare extra functions. `gnl/get_next_line/get_next_line.h` declares `int read_file(int fd, char *buffer, char **stash)`. A driver function `static void read_file(const char *path)` is a different type in the same file, so gcc stops at `gnl-1.c:44` with `conflicting types for 'read_file'`. Size 1 is compiled first, so the message is prefixed `BUFFER_SIZE=1`. That failure is the tester. `get_next_line/` does not declare `read_file`. Its helpers stay out of the header, and that tree compiles.
 
 push_swap v1.2: `subjects/checker_linux` must print `OK`. No arguments prints nothing. `push_swap 4 5` is two integers and is not an error. Errors are `Error\n` on stderr. Three or fewer numbers must also be the shortest sequence. `--bench` needs the disorder percent, the strategy name, and the complexity. 100 numbers under 2000 operations. 500 under 12000. Valgrind checks the small runs. A missing student checker is a warning. The checker prints OK only when stack a is sorted and stack b is empty. `checker 99 1 2 3 4` with `pb` is KO. An empty line, a trailing space, or an instruction with no newline is Error.
 
